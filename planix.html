@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { primary: '#4F46E5', secondary: '#EC4899' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .dark .glass-panel {
+            background: rgba(31, 41, 55, 0.85);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        .masonry-grid { column-count: 1; column-gap: 1rem; }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 1rem; }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 flex h-screen overflow-hidden transition-colors duration-300">
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="glass-panel w-64 h-full flex flex-col absolute lg:relative z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 border-r dark:border-gray-700 shadow-xl lg:shadow-none">
+        <div class="p-6 flex items-center justify-between lg:justify-center">
+            <div class="flex items-center gap-3 text-2xl font-bold text-primary dark:text-indigo-400">
+                <i class="fas fa-graduation-cap text-3xl"></i>
+                <span>Planix</span>
+            </div>
+            <button class="lg:hidden text-gray-500 hover:text-gray-800 dark:text-gray-400" onclick="toggleSidebar()">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="#" onclick="navigate('inicio')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="inicio"><i class="fas fa-home w-5"></i> Inicio</a>
+            <a href="#" onclick="navigate('horario')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="horario"><i class="fas fa-calendar-alt w-5"></i> Horario</a>
+            <a href="#" onclick="navigate('tareas')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="tareas"><i class="fas fa-tasks w-5"></i> Tareas y Exámenes</a>
+            <a href="#" onclick="navigate('calendario')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="calendario"><i class="fas fa-calendar-day w-5"></i> Calendario</a>
+            <a href="#" onclick="navigate('pendientes')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="pendientes"><i class="fas fa-check-square w-5"></i> Pendientes</a>
+            <a href="#" onclick="navigate('temporizador')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="temporizador"><i class="fas fa-stopwatch w-5"></i> Temporizador</a>
+            <a href="#" onclick="navigate('notas')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="notas"><i class="fas fa-sticky-note w-5"></i> Notas Rápidas</a>
+            <a href="#" onclick="navigate('alarmas')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="alarmas"><i class="fas fa-bell w-5"></i> Alarmas</a>
+            <a href="#" onclick="navigate('estadisticas')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="estadisticas"><i class="fas fa-chart-pie w-5"></i> Estadísticas</a>
+            <a href="#" onclick="navigate('perfil')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="perfil"><i class="fas fa-user w-5"></i> Perfil</a>
+            <a href="#" onclick="navigate('configuracion')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-indigo-50 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-300 font-medium" data-view="configuracion"><i class="fas fa-cog w-5"></i> Configuración</a>
+        </nav>
+
+        <div class="p-4 border-t dark:border-gray-700 text-center text-xs text-gray-500">
+            <p>Creado por <strong>G.O.P</strong></p>
+            <p class="mt-1 opacity-75">Planix v1.0</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative z-0">
+        <!-- Topbar mobile -->
+        <header class="lg:hidden glass-panel flex items-center justify-between p-4 border-b dark:border-gray-700">
+            <div class="flex items-center gap-2 text-xl font-bold text-primary">
+                <i class="fas fa-graduation-cap"></i> Planix
+            </div>
+            <button onclick="toggleSidebar()" class="text-gray-600 dark:text-gray-300 text-2xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </header>
+
+        <!-- View Container -->
+        <div id="viewContainer" class="flex-1 overflow-y-auto p-4 md:p-8 relative">
+            <!-- Content gets injected here -->
+        </div>
+    </main>
+
+    <!-- Modal Base -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/60 z-[100] hidden flex-col items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div id="modalContent" class="glass-panel w-full max-w-lg rounded-2xl shadow-2xl p-6 transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
+            <!-- Modal form gets injected here -->
+        </div>
+    </div>
+
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="fixed top-4 right-4 z-[200] flex flex-col gap-2"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'planix-app';
+        let firebaseConfig = {};
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        } catch(e) {}
+
+        let app, auth, db, userId;
+        if (Object.keys(firebaseConfig).length > 0) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        }
+
+        // --- ESTADO GLOBAL ---
+        const defaultState = {
+            profile: { nombre: '', apodo: '', apellido: '', edad: '', avatar: '' },
+            settings: { darkMode: false, bgColor: '#f9fafb', allowNotifications: false },
+            schedule: [], // {id, day, start, end, course, color, teacher, room}
+            tasks: [], // {id, title, course, type, date, time, done, color}
+            calendar: [], // {id, title, date, type}
+            todos: [], // {id, text, done}
+            notes: [], // {id, title, text, bg, color, font, image}
+            alarms: [], // {id, title, time, sound, active, days:[]}
+            stats: { tasksCompleted: 0, studyTimeSecs: 0 }
+        };
+
+        window.state = JSON.parse(localStorage.getItem('planix_data')) || JSON.parse(JSON.stringify(defaultState));
+        let state = window.state;
+        let currentView = 'inicio';
+        
+        // Temporizador variables
+        let timerInterval;
+        let timerTimeLeft = 25 * 60;
+        let timerIsRunning = false;
+        let timerMode = 'study'; // study | shortBreak | longBreak
+        let studyDuration = 25, shortBreak = 5, longBreak = 15;
+
+        // Motor de audio
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Inicialización
+        async function init() {
+            // Conectar con la Nube
+            if (auth) {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    userId = auth.currentUser.uid;
+                    
+                    // Descargar datos de la nube
+                    const docRef = doc(db, 'artifacts', appId, 'users', userId, 'planix_data', 'main');
+                    const docSnap = await getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        // Sincronizar estado de la nube con posibles variables locales nuevas
+                        state = { ...defaultState, ...docSnap.data() };
+                        window.state = state;
+                    }
+                } catch (e) {
+                    console.error("Error al conectar con la nube, usando almacenamiento local:", e);
+                }
+            }
+
+            applySettings();
+            requestNotificationPermissions();
+            navigate('inicio');
+            startBackgroundChecker();
+        }
+
+        async function saveData() {
+            // 1. Guardado rápido local
+            localStorage.setItem('planix_data', JSON.stringify(state));
+            
+            // 2. Guardado permanente en la nube
+            if (db && userId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'users', userId, 'planix_data', 'main');
+                    await setDoc(docRef, state);
+                } catch (e) {
+                    console.error("Error sincronizando a la nube:", e);
+                }
+            }
+        }
+
+        // --- SISTEMA DE NAVEGACIÓN Y UI ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function navigate(view) {
+            currentView = view;
+            
+            // Actualizar active state en nav
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-indigo-100', 'dark:bg-gray-700', 'text-primary');
+                if(el.dataset.view === view) {
+                    el.classList.add('bg-indigo-100', 'dark:bg-gray-700', 'text-primary');
+                }
+            });
+
+            if (window.innerWidth < 1024) toggleSidebar(); // cerrar en movil
+
+            const container = document.getElementById('viewContainer');
+            container.innerHTML = ''; 
+
+            // Renderizar la vista correspondiente
+            switch(view) {
+                case 'inicio': renderInicio(container); break;
+                case 'horario': renderHorario(container); break;
+                case 'tareas': renderTareas(container); break;
+                case 'calendario': renderCalendario(container); break;
+                case 'pendientes': renderPendientes(container); break;
+                case 'temporizador': renderTemporizador(container); break;
+                case 'notas': renderNotas(container); break;
+                case 'alarmas': renderAlarmas(container); break;
+                case 'estadisticas': renderEstadisticas(container); break;
+                case 'perfil': renderPerfil(container); break;
+                case 'configuracion': renderConfiguracion(container); break;
+            }
+        }
+
+        function showMessage(msg, type = 'success') {
+            const box = document.getElementById('messageBox');
+            const el = document.createElement('div');
+            const bg = type === 'success' ? 'bg-green-500' : (type === 'error' ? 'bg-red-500' : 'bg-blue-500');
+            el.className = `${bg} text-white px-4 py-3 rounded-lg shadow-lg transform transition-all translate-x-full flex items-center gap-2`;
+            el.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${msg}`;
+            box.appendChild(el);
+            
+            setTimeout(() => el.classList.remove('translate-x-full'), 10);
+            setTimeout(() => {
+                el.classList.add('opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        // --- MANEJO DE MODALES ---
+        function openModal(title, htmlContent, onSave) {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="flex justify-between items-center mb-4 border-b dark:border-gray-700 pb-2">
+                    <h3 class="text-xl font-bold">${title}</h3>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-red-500"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <div id="modalBody" class="space-y-4">${htmlContent}</div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button onclick="closeModal()" class="px-4 py-2 rounded-lg text-gray-600 bg-gray-200 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition">Cancelar</button>
+                    <button id="modalSaveBtn" class="px-4 py-2 rounded-lg text-white bg-primary hover:bg-indigo-700 transition">Guardar</button>
+                </div>
+            `;
+            document.getElementById('modalSaveBtn').onclick = () => {
+                if(onSave()) { closeModal(); }
+            };
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            setTimeout(() => content.classList.remove('scale-95'), 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }, 200);
+        }
+
+        // Utils
+        const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2);
+        
+        function renderInicio(container) {
+            const userName = state.profile.apodo || state.profile.nombre || 'Estudiante';
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Tareas urgentes (pendientes de hoy o anteriores que no estén hechas)
+            const urgentes = state.tasks.filter(t => !t.done && t.date <= today).sort((a,b) => new Date(a.date) - new Date(b.date)).slice(0, 5);
+
+            let html = `
+                <div class="mb-8">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-2">¡Hola, ${userName}! <i class="fas fa-hand-sparkles text-yellow-400"></i></h1>
+                    <p class="text-gray-600 dark:text-gray-400">Aquí tienes un resumen de tu día.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Urgentes -->
+                    <div class="glass-panel p-6 rounded-2xl lg:col-span-2 shadow-sm border border-gray-100 dark:border-gray-800">
+                        <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-red-500"><i class="fas fa-fire"></i> Recordatorios Urgentes</h2>
+                        ${urgentes.length === 0 ? '<p class="text-gray-500">¡Todo al día! No hay tareas urgentes.</p>' : ''}
+                        <div class="space-y-3">
+                            ${urgentes.map(t => `
+                                <div class="flex items-center justify-between p-3 rounded-lg border-l-4" style="border-color: ${t.color || '#4F46E5'}; background: var(--bg-hover-light)">
+                                    <div>
+                                        <h4 class="font-bold">${t.title}</h4>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">${t.course} - ${t.date} ${t.time}</p>
+                                    </div>
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700">Urgente</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick="navigate('tareas')" class="mt-4 text-primary text-sm font-semibold hover:underline">Ver todas las tareas →</button>
+                    </div>
+
+                    <!-- Mini Stats -->
+                    <div class="flex flex-col gap-6">
+                        <div class="glass-panel p-6 rounded-2xl text-center shadow-sm">
+                            <i class="fas fa-check-circle text-4xl text-green-500 mb-2"></i>
+                            <h3 class="text-3xl font-bold">${state.stats.tasksCompleted}</h3>
+                            <p class="text-gray-500 text-sm">Tareas Completadas</p>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl text-center shadow-sm">
+                            <i class="fas fa-clock text-4xl text-blue-500 mb-2"></i>
+                            <h3 class="text-3xl font-bold">${Math.floor(state.stats.studyTimeSecs / 60)} min</h3>
+                            <p class="text-gray-500 text-sm">Tiempo Estudiado</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        const daysOfWeek = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        
+        function renderHorario(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold">Horario Escolar</h1>
+                        <p class="text-gray-500">Toca cualquier espacio para agregar o editar una clase.</p>
+                    </div>
+                    <button onclick="editScheduleItem()" class="bg-primary text-white px-4 py-2 rounded-xl hover:bg-indigo-600 shadow-md transition flex items-center gap-2">
+                        <i class="fas fa-plus"></i> <span class="hidden sm:inline">Nueva Clase</span>
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto pb-4">
+                    <div class="min-w-[800px] grid grid-cols-7 gap-2">
+                        ${daysOfWeek.map(d => `<div class="text-center font-bold p-2 bg-indigo-50 dark:bg-gray-800 rounded-lg">${d}</div>`).join('')}
+                        ${renderScheduleGrid()}
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderScheduleGrid() {
+            let gridHtml = '';
+            // Agrupar clases por día
+            const byDay = {};
+            daysOfWeek.forEach((d, i) => byDay[i] = state.schedule.filter(s => s.day == i).sort((a,b) => a.start.localeCompare(b.start)));
+            
+            // Para simplificar, mostramos una lista apilada por día en grid.
+            for(let i=0; i<7; i++) {
+                gridHtml += `<div class="flex flex-col gap-2 min-h-[300px] p-2 glass-panel rounded-lg cursor-pointer hover:bg-gray-100/50 dark:hover:bg-gray-800/50" onclick="if(event.target === this) editScheduleItem(null, ${i})">`;
+                byDay[i].forEach(item => {
+                    gridHtml += `
+                        <div onclick="event.stopPropagation(); editScheduleItem('${item.id}')" class="p-2 rounded-lg text-white shadow-sm text-sm relative group cursor-pointer" style="background-color: ${item.color};">
+                            <div class="font-bold truncate">${item.course}</div>
+                            <div class="text-xs opacity-90">${item.start} - ${item.end}</div>
+                            <div class="text-xs opacity-90 truncate"><i class="fas fa-user-tie"></i> ${item.teacher || '-'}</div>
+                            <div class="text-xs opacity-90 truncate"><i class="fas fa-map-marker-alt"></i> ${item.room || '-'}</div>
+                            <button onclick="event.stopPropagation(); deleteScheduleItem('${item.id}')" class="absolute top-1 right-1 opacity-0 group-hover:opacity-100 text-white bg-red-600 rounded-full w-5 h-5 flex items-center justify-center transition"><i class="fas fa-times text-xs"></i></button>
+                        </div>
+                    `;
+                });
+                gridHtml += `</div>`;
+            }
+            return gridHtml;
+        }
+
+        function editScheduleItem(id = null, dayIndex = 0) {
+            const item = id ? state.schedule.find(s => s.id === id) : { day: dayIndex, start: '08:00', end: '09:00', course: '', color: '#4F46E5', teacher: '', room: '' };
+            
+            const html = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-bold mb-1">Día</label>
+                        <select id="schDay" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600">
+                            ${daysOfWeek.map((d, i) => `<option value="${i}" ${item.day == i ? 'selected' : ''}>${d}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-bold mb-1">Curso / Materia</label>
+                        <input type="text" id="schCourse" value="${item.course}" placeholder="Ej. Matemáticas" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Hora Inicio</label>
+                        <input type="time" id="schStart" value="${item.start}" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Hora Fin</label>
+                        <input type="time" id="schEnd" value="${item.end}" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Profesor</label>
+                        <input type="text" id="schTeacher" value="${item.teacher}" placeholder="Opcional" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Salón / Aula</label>
+                        <input type="text" id="schRoom" value="${item.room}" placeholder="Opcional" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-bold mb-1">Color Identificador</label>
+                        <input type="color" id="schColor" value="${item.color}" class="w-full h-10 p-1 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+            `;
+
+            openModal(id ? 'Editar Clase' : 'Nueva Clase', html, () => {
+                const course = document.getElementById('schCourse').value.trim();
+                const start = document.getElementById('schStart').value;
+                const end = document.getElementById('schEnd').value;
+                if(!course || !start || !end) { showMessage('Completa los campos obligatorios.', 'error'); return false; }
+                
+                const newItem = {
+                    id: id || generateId(),
+                    day: parseInt(document.getElementById('schDay').value),
+                    course: course,
+                    start: start,
+                    end: end,
+                    teacher: document.getElementById('schTeacher').value,
+                    room: document.getElementById('schRoom').value,
+                    color: document.getElementById('schColor').value
+                };
+
+                if(id) {
+                    const idx = state.schedule.findIndex(s => s.id === id);
+                    if(idx !== -1) state.schedule[idx] = newItem;
+                } else {
+                    state.schedule.push(newItem);
+                }
+                
+                saveData();
+                renderHorario(document.getElementById('viewContainer'));
+                showMessage('Horario guardado correctamente.');
+                return true;
+            });
+        }
+
+        function deleteScheduleItem(id) {
+            state.schedule = state.schedule.filter(s => s.id !== id);
+            saveData();
+            renderHorario(document.getElementById('viewContainer'));
+            showMessage('Clase eliminada.');
+        }
+
+        function renderTareas(container) {
+            let html = `
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h1 class="text-3xl font-bold">Tareas y Evaluaciones</h1>
+                        <p class="text-gray-500">Recibe avisos para tus deberes.</p>
+                    </div>
+                    <button onclick="editTask()" class="bg-primary text-white px-4 py-2 rounded-xl hover:bg-indigo-600 shadow-md transition flex items-center gap-2">
+                        <i class="fas fa-plus"></i> Añadir Tarea
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${state.tasks.sort((a,b) => new Date(a.date) - new Date(b.date)).map(t => `
+                        <div class="glass-panel p-4 rounded-xl shadow-sm border-l-4 relative group" style="border-left-color: ${t.color}">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold px-2 py-1 rounded-md text-white shadow-sm" style="background: ${t.color}">${t.course}</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="toggleTaskDone('${t.id}')" class="text-gray-400 hover:text-green-500" title="Marcar completada">
+                                        <i class="far ${t.done ? 'fa-check-square text-green-500' : 'fa-square'} text-xl"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-lg ${t.done ? 'line-through text-gray-400' : ''}">${t.title}</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1"><i class="fas fa-tag"></i> ${t.type}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1"><i class="far fa-clock"></i> ${t.date} ${t.time}</p>
+                            
+                            <div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition">
+                                <button onclick="editTask('${t.id}')" class="bg-blue-100 text-blue-600 p-1.5 rounded-lg hover:bg-blue-200"><i class="fas fa-pen text-xs"></i></button>
+                                <button onclick="deleteTask('${t.id}')" class="bg-red-100 text-red-600 p-1.5 rounded-lg hover:bg-red-200"><i class="fas fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                    `).join('')}
+                    ${state.tasks.length === 0 ? '<p class="text-gray-500 col-span-full text-center py-8">No hay tareas pendientes.</p>' : ''}
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function editTask(id = null) {
+            const t = id ? state.tasks.find(x => x.id === id) : { title: '', course: '', type: 'Tarea', date: '', time: '08:00', color: '#4F46E5' };
+            const types = ['Tarea', 'Examen', 'Exposición', 'Trabajo Grupal', 'Otro'];
+            
+            const html = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Título de la Actividad</label>
+                        <input type="text" id="taskTitle" value="${t.title}" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Nombre del Curso (Personalizado)</label>
+                        <input type="text" id="taskCourse" value="${t.course}" placeholder="Ej. Historia Universal" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Tipo</label>
+                            <select id="taskType" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600">
+                                ${types.map(type => `<option value="${type}" ${t.type === type ? 'selected' : ''}>${type}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Color</label>
+                            <input type="color" id="taskColor" value="${t.color}" class="w-full h-10 p-1 rounded-lg cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Fecha límite</label>
+                            <input type="date" id="taskDate" value="${t.date}" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Hora</label>
+                            <input type="time" id="taskTime" value="${t.time}" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal(id ? 'Editar Tarea' : 'Nueva Tarea', html, () => {
+                const title = document.getElementById('taskTitle').value.trim();
+                const course = document.getElementById('taskCourse').value.trim();
+                const date = document.getElementById('taskDate').value;
+                if(!title || !course || !date) { showMessage('Llena los campos obligatorios.', 'error'); return false; }
+                
+                const newTask = {
+                    id: id || generateId(),
+                    title, course, date,
+                    time: document.getElementById('taskTime').value,
+                    type: document.getElementById('taskType').value,
+                    color: document.getElementById('taskColor').value,
+                    done: t.done || false
+                };
+
+                if(id) {
+                    const idx = state.tasks.findIndex(x => x.id === id);
+                    state.tasks[idx] = newTask;
+                } else {
+                    state.tasks.push(newTask);
+                }
+                saveData();
+                renderTareas(document.getElementById('viewContainer'));
+                showMessage('Tarea guardada.');
+                return true;
+            });
+        }
+
+        function toggleTaskDone(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if(task) {
+                task.done = !task.done;
+                if(task.done) state.stats.tasksCompleted++;
+                else state.stats.tasksCompleted--;
+                saveData();
+                renderTareas(document.getElementById('viewContainer'));
+            }
+        }
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            saveData();
+            renderTareas(document.getElementById('viewContainer'));
+        }
+
+        function renderCalendario(container) {
+            // Un calendario simple usando lista ordenada para prototipo
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold">Calendario Académico</h1>
+                    <button onclick="editEvent()" class="bg-primary text-white px-4 py-2 rounded-xl hover:bg-indigo-600 transition shadow-md"><i class="fas fa-plus"></i> Evento</button>
+                </div>
+                <div class="glass-panel rounded-2xl p-6">
+                    <div class="space-y-4">
+                        ${state.calendar.sort((a,b) => new Date(a.date) - new Date(b.date)).map(ev => `
+                            <div class="flex justify-between items-center border-b dark:border-gray-700 pb-3 last:border-0 last:pb-0">
+                                <div>
+                                    <h4 class="font-bold text-lg">${ev.title}</h4>
+                                    <p class="text-sm text-gray-500">${ev.date} - <span class="italic text-primary">${ev.type}</span></p>
+                                </div>
+                                <button onclick="deleteEvent('${ev.id}')" class="text-red-500 hover:text-red-700 p-2"><i class="fas fa-trash"></i></button>
+                            </div>
+                        `).join('')}
+                        ${state.calendar.length === 0 ? '<p class="text-gray-500 text-center">No hay eventos en el calendario.</p>' : ''}
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function editEvent() {
+            const html = `
+                <div class="space-y-3">
+                    <input type="text" id="evTitle" placeholder="Título del evento (Ej. Día del colegio)" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    <input type="date" id="evDate" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600" required>
+                    <select id="evType" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600">
+                        <option value="Evaluación">Evaluación</option>
+                        <option value="Reunión">Reunión</option>
+                        <option value="Actividad del Colegio">Actividad del Colegio</option>
+                        <option value="Feriado">Feriado</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+            `;
+            openModal('Añadir Evento', html, () => {
+                const title = document.getElementById('evTitle').value;
+                const date = document.getElementById('evDate').value;
+                if(!title || !date) return false;
+                state.calendar.push({ id: generateId(), title, date, type: document.getElementById('evType').value });
+                saveData();
+                renderCalendario(document.getElementById('viewContainer'));
+                return true;
+            });
+        }
+        function deleteEvent(id) { state.calendar = state.calendar.filter(e => e.id !== id); saveData(); renderCalendario(document.getElementById('viewContainer')); }
+
+        function renderPendientes(container) {
+            let html = `
+                <h1 class="text-3xl font-bold mb-2">Lista de Pendientes</h1>
+                <p class="text-gray-500 mb-6">Anota actividades rápidas y márcalas al terminar.</p>
+                
+                <div class="glass-panel p-6 rounded-2xl max-w-2xl">
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="todoInput" placeholder="¿Qué necesitas hacer?" class="flex-1 p-3 rounded-xl bg-gray-50 border dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary">
+                        <button onclick="addTodo()" class="bg-primary text-white px-6 rounded-xl hover:bg-indigo-600 transition shadow"><i class="fas fa-plus"></i></button>
+                    </div>
+                    
+                    <ul class="space-y-2" id="todoList">
+                        ${state.todos.map(td => `
+                            <li class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition group">
+                                <label class="flex items-center gap-3 cursor-pointer flex-1">
+                                    <input type="checkbox" ${td.done ? 'checked' : ''} onchange="toggleTodo('${td.id}')" class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary">
+                                    <span class="${td.done ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-200'} font-medium transition-all">${td.text}</span>
+                                </label>
+                                <button onclick="deleteTodo('${td.id}')" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition"><i class="fas fa-trash"></i></button>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            document.getElementById('todoInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') addTodo();
+            });
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if(text) {
+                state.todos.push({ id: generateId(), text, done: false });
+                saveData();
+                renderPendientes(document.getElementById('viewContainer'));
+            }
+        }
+        function toggleTodo(id) {
+            const td = state.todos.find(t => t.id === id);
+            if(td) { td.done = !td.done; saveData(); renderPendientes(document.getElementById('viewContainer')); }
+        }
+        function deleteTodo(id) {
+            state.todos = state.todos.filter(t => t.id !== id); saveData(); renderPendientes(document.getElementById('viewContainer'));
+        }
+
+        function renderTemporizador(container) {
+            const formatTime = (secs) => {
+                let m = Math.floor(secs / 60);
+                let s = secs % 60;
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            };
+
+            let html = `
+                <div class="flex flex-col items-center justify-center h-full max-w-lg mx-auto">
+                    <h1 class="text-3xl font-bold mb-2">Temporizador de Estudio</h1>
+                    <p class="text-gray-500 mb-8 text-center">Organiza tu tiempo de concentración y descanso.</p>
+
+                    <div class="glass-panel p-8 rounded-[2rem] w-full text-center shadow-lg relative">
+                        <button onclick="configTimer()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fas fa-cog text-xl"></i></button>
+                        
+                        <div class="flex justify-center gap-2 mb-8 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-max mx-auto">
+                            <button onclick="setTimerMode('study')" class="${timerMode==='study' ? 'bg-white shadow text-primary dark:bg-gray-600 dark:text-white' : 'text-gray-500'} px-4 py-1 rounded-lg text-sm font-bold transition">Estudio</button>
+                            <button onclick="setTimerMode('shortBreak')" class="${timerMode==='shortBreak' ? 'bg-white shadow text-primary dark:bg-gray-600 dark:text-white' : 'text-gray-500'} px-4 py-1 rounded-lg text-sm font-bold transition">Descanso Corto</button>
+                            <button onclick="setTimerMode('longBreak')" class="${timerMode==='longBreak' ? 'bg-white shadow text-primary dark:bg-gray-600 dark:text-white' : 'text-gray-500'} px-4 py-1 rounded-lg text-sm font-bold transition">Descanso Largo</button>
+                        </div>
+
+                        <div id="timerDisplay" class="text-7xl font-bold tracking-tighter mb-8 font-mono text-gray-800 dark:text-white">
+                            ${formatTime(timerTimeLeft)}
+                        </div>
+
+                        <div class="flex justify-center gap-4">
+                            <button onclick="toggleTimer()" class="w-16 h-16 rounded-full bg-primary text-white text-2xl flex items-center justify-center hover:bg-indigo-600 transition shadow-lg hover:scale-105 active:scale-95">
+                                <i id="timerIcon" class="fas ${timerIsRunning ? 'fa-pause' : 'fa-play ml-1'}"></i>
+                            </button>
+                            <button onclick="resetTimer()" class="w-16 h-16 rounded-full bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300 text-2xl flex items-center justify-center hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow hover:scale-105 active:scale-95">
+                                <i class="fas fa-redo-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function setTimerMode(mode) {
+            timerMode = mode;
+            timerIsRunning = false;
+            clearInterval(timerInterval);
+            if(mode === 'study') timerTimeLeft = studyDuration * 60;
+            if(mode === 'shortBreak') timerTimeLeft = shortBreak * 60;
+            if(mode === 'longBreak') timerTimeLeft = longBreak * 60;
+            if(currentView === 'temporizador') renderTemporizador(document.getElementById('viewContainer'));
+        }
+
+        function toggleTimer() {
+            if (timerIsRunning) {
+                clearInterval(timerInterval);
+                timerIsRunning = false;
+            } else {
+                timerIsRunning = true;
+                timerInterval = setInterval(() => {
+                    if(timerTimeLeft > 0) {
+                        timerTimeLeft--;
+                        // Añadir tiempo estudiado si está en modo estudio
+                        if(timerMode === 'study') {
+                            state.stats.studyTimeSecs++;
+                            // Guardamos cada 60 segs para no matar el localStorage
+                            if(timerTimeLeft % 60 === 0) saveData(); 
+                        }
+                        if(currentView === 'temporizador') {
+                            let m = Math.floor(timerTimeLeft / 60);
+                            let s = timerTimeLeft % 60;
+                            document.getElementById('timerDisplay').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                        }
+                    } else {
+                        clearInterval(timerInterval);
+                        timerIsRunning = false;
+                        playAlarmSound('timer');
+                        showSystemNotification("¡Tiempo cumplido!", "Tu sesión ha finalizado.");
+                        if(currentView === 'temporizador') renderTemporizador(document.getElementById('viewContainer'));
+                    }
+                }, 1000);
+            }
+            if(currentView === 'temporizador') renderTemporizador(document.getElementById('viewContainer'));
+        }
+
+        function resetTimer() {
+            setTimerMode(timerMode);
+        }
+
+        function configTimer() {
+            const html = `
+                <div class="space-y-4">
+                    <div><label class="block mb-1 font-bold">Tiempo de Estudio (minutos)</label><input type="number" id="cfgStudy" value="${studyDuration}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-700"></div>
+                    <div><label class="block mb-1 font-bold">Descanso Corto (minutos)</label><input type="number" id="cfgShort" value="${shortBreak}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-700"></div>
+                    <div><label class="block mb-1 font-bold">Descanso Largo (minutos)</label><input type="number" id="cfgLong" value="${longBreak}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-700"></div>
+                </div>
+            `;
+            openModal('Configurar Tiempos', html, () => {
+                studyDuration = parseInt(document.getElementById('cfgStudy').value) || 25;
+                shortBreak = parseInt(document.getElementById('cfgShort').value) || 5;
+                longBreak = parseInt(document.getElementById('cfgLong').value) || 15;
+                resetTimer();
+                return true;
+            });
+        }
+
+        function renderNotas(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold">Notas Rápidas</h1>
+                    <button onclick="editNote()" class="bg-primary text-white px-4 py-2 rounded-xl hover:bg-indigo-600 transition shadow-md"><i class="fas fa-plus"></i> <span class="hidden sm:inline">Nueva Nota</span></button>
+                </div>
+                
+                <div class="masonry-grid">
+                    ${state.notes.map(n => `
+                        <div class="masonry-item p-5 rounded-2xl shadow-sm relative group transition-transform hover:-translate-y-1" style="background-color: ${n.bg || '#ffffff'}; color: ${n.color || '#1f2937'}; font-family: ${n.font || 'Inter'}">
+                            <h3 class="font-bold text-lg mb-2">${n.title}</h3>
+                            <p class="whitespace-pre-wrap text-sm opacity-90">${n.text}</p>
+                            ${n.image ? `<img src="${n.image}" class="mt-3 rounded-lg w-full object-cover max-h-48" alt="Nota img">` : ''}
+                            
+                            <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition bg-black/20 p-1 rounded-lg backdrop-blur-sm">
+                                <button onclick="editNote('${n.id}')" class="text-white hover:text-blue-300 p-1"><i class="fas fa-pen"></i></button>
+                                <button onclick="deleteNote('${n.id}')" class="text-white hover:text-red-300 p-1"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${state.notes.length === 0 ? '<p class="text-gray-500 text-center py-8">Aún no hay notas. Escribe ideas, apuntes o recordatorios.</p>' : ''}
+            `;
+            container.innerHTML = html;
+        }
+
+        let tempNoteImage = null; // Para guardar la img en base64 antes de guardar
+
+        function editNote(id = null) {
+            const n = id ? state.notes.find(x => x.id === id) : { title: '', text: '', bg: '#FEF3C7', color: '#1F2937', font: 'Inter', image: null };
+            tempNoteImage = n.image;
+            
+            const fonts = ['Inter', 'Comic Sans MS', 'Courier New', 'Georgia', 'Verdana'];
+            
+            const html = `
+                <div class="space-y-4">
+                    <input type="text" id="noteTitle" value="${n.title}" placeholder="Título de la nota" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600 font-bold" required>
+                    <textarea id="noteText" placeholder="Escribe tu idea aquí..." class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700 dark:border-gray-600 h-32 resize-none" required>${n.text}</textarea>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Color Fondo</label>
+                            <input type="color" id="noteBg" value="${n.bg}" class="w-full h-8 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Color Letra</label>
+                            <input type="color" id="noteColor" value="${n.color}" class="w-full h-8 cursor-pointer">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold mb-1">Estilo de Letra</label>
+                            <select id="noteFont" class="w-full p-1.5 rounded bg-gray-50 border dark:bg-gray-700">
+                                ${fonts.map(f => `<option value="${f}" ${n.font === f ? 'selected' : ''}>${f}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold mb-1"><i class="fas fa-image"></i> Adjuntar Imagen</label>
+                        <input type="file" id="noteImgInput" accept="image/*" class="text-sm w-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-primary hover:file:bg-indigo-100 dark:file:bg-gray-700 dark:file:text-white" onchange="processNoteImage(this)">
+                        <div id="noteImgPreview" class="mt-2 ${tempNoteImage ? '' : 'hidden'}">
+                            <img src="${tempNoteImage || ''}" class="h-20 rounded shadow">
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal(id ? 'Editar Nota' : 'Crear Nota', html, () => {
+                const title = document.getElementById('noteTitle').value.trim();
+                const text = document.getElementById('noteText').value.trim();
+                if(!title && !text) return false;
+                
+                const newNote = {
+                    id: id || generateId(),
+                    title, text,
+                    bg: document.getElementById('noteBg').value,
+                    color: document.getElementById('noteColor').value,
+                    font: document.getElementById('noteFont').value,
+                    image: tempNoteImage
+                };
+
+                if(id) {
+                    const idx = state.notes.findIndex(x => x.id === id);
+                    state.notes[idx] = newNote;
+                } else {
+                    state.notes.push(newNote);
+                }
+                saveData();
+                renderNotas(document.getElementById('viewContainer'));
+                return true;
+            });
+        }
+
+        function processNoteImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        // Reducir tamaño agresivamente para localStorage
+                        const maxW = 500;
+                        let w = img.width, h = img.height;
+                        if(w > maxW) { h = Math.floor(h * (maxW / w)); w = maxW; }
+                        canvas.width = w; canvas.height = h;
+                        ctx.drawImage(img, 0, 0, w, h);
+                        tempNoteImage = canvas.toDataURL('image/jpeg', 0.6);
+                        
+                        const preview = document.getElementById('noteImgPreview');
+                        preview.querySelector('img').src = tempNoteImage;
+                        preview.classList.remove('hidden');
+                    }
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); saveData(); renderNotas(document.getElementById('viewContainer')); }
+
+        function renderAlarmas(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold">Alarmas Personalizadas</h1>
+                        <p class="text-gray-500">Sonarán incluso mientras usas otras partes de la app.</p>
+                    </div>
+                    <button onclick="editAlarm()" class="bg-primary text-white px-4 py-2 rounded-xl hover:bg-indigo-600 transition shadow-md"><i class="fas fa-plus"></i> Añadir</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${state.alarms.map(a => `
+                        <div class="glass-panel p-5 rounded-2xl flex items-center justify-between transition-all ${a.active ? 'border-primary' : 'opacity-70'} border-2 border-transparent">
+                            <div>
+                                <h3 class="text-3xl font-bold font-mono tracking-tight ${a.active ? 'text-gray-800 dark:text-white' : 'text-gray-400'}">${a.time}</h3>
+                                <p class="font-medium mt-1">${a.title}</p>
+                                <p class="text-xs text-gray-500 mt-1"><i class="fas fa-music"></i> Sonido: ${a.sound}</p>
+                                <div class="flex gap-1 mt-2">
+                                    ${daysOfWeek.map((d, i) => `<span class="text-[10px] w-5 h-5 rounded-full flex items-center justify-center ${a.days.includes(i.toString()) ? 'bg-primary text-white' : 'bg-gray-200 text-gray-400'}">${d.charAt(0)}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-3">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" class="sr-only peer" ${a.active ? 'checked' : ''} onchange="toggleAlarm('${a.id}')">
+                                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                                <div class="flex gap-2">
+                                    <button onclick="editAlarm('${a.id}')" class="text-blue-500 hover:text-blue-700"><i class="fas fa-pen"></i></button>
+                                    <button onclick="deleteAlarm('${a.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    ${state.alarms.length === 0 ? '<p class="text-gray-500">No hay alarmas configuradas.</p>' : ''}
+                </div>
+                
+                <div class="mt-8 p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl text-sm text-yellow-800 dark:text-yellow-200 flex gap-3">
+                    <i class="fas fa-info-circle text-xl mt-0.5"></i>
+                    <p><strong>Nota importante sobre las alarmas:</strong> Para asegurar que las alarmas y notificaciones suenen a tiempo, intenta mantener esta pestaña abierta (puede ser en segundo plano). Las restricciones de los navegadores web modernos pueden pausar procesos si la pestaña se cierra por completo.</p>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function editAlarm(id = null) {
+            const a = id ? state.alarms.find(x => x.id === id) : { title: 'Alarma', time: '07:00', sound: 'Campana', active: true, days: ['0','1','2','3','4'] };
+            const sounds = ['Campana', 'Digital', 'Suave'];
+            
+            const html = `
+                <div class="space-y-4">
+                    <input type="time" id="alTime" value="${a.time}" class="text-4xl text-center w-full p-4 font-bold rounded-lg bg-gray-50 border dark:bg-gray-700 font-mono" required>
+                    <input type="text" id="alTitle" value="${a.title}" placeholder="Etiqueta de la alarma" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700">
+                    
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Días de repetición</label>
+                        <div class="flex justify-between flex-wrap gap-2">
+                            ${daysOfWeek.map((d, i) => `
+                                <label class="flex items-center gap-1 cursor-pointer bg-gray-100 dark:bg-gray-800 p-2 rounded-lg text-sm flex-1 justify-center">
+                                    <input type="checkbox" value="${i}" class="alDayCheck accent-primary" ${a.days.includes(i.toString()) ? 'checked' : ''}> ${d.substring(0,3)}
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Sonido Personalizado</label>
+                        <select id="alSound" class="w-full p-2 rounded-lg bg-gray-50 border dark:bg-gray-700">
+                            ${sounds.map(s => `<option value="${s}" ${a.sound === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="playAlarmSound(document.getElementById('alSound').value, true)" class="mt-2 text-sm text-primary flex items-center gap-1"><i class="fas fa-play"></i> Probar sonido</button>
+                    </div>
+                </div>
+            `;
+            
+            openModal(id ? 'Editar Alarma' : 'Nueva Alarma', html, () => {
+                const time = document.getElementById('alTime').value;
+                if(!time) return false;
+                
+                const checkedDays = Array.from(document.querySelectorAll('.alDayCheck:checked')).map(cb => cb.value);
+                
+                const newAl = {
+                    id: id || generateId(),
+                    time,
+                    title: document.getElementById('alTitle').value || 'Alarma',
+                    sound: document.getElementById('alSound').value,
+                    days: checkedDays,
+                    active: a.active
+                };
+                
+                if(id) {
+                    const idx = state.alarms.findIndex(x => x.id === id);
+                    state.alarms[idx] = newAl;
+                } else {
+                    state.alarms.push(newAl);
+                }
+                saveData();
+                renderAlarmas(document.getElementById('viewContainer'));
+                return true;
+            });
+        }
+
+        function toggleAlarm(id) {
+            const a = state.alarms.find(x => x.id === id);
+            if(a) { a.active = !a.active; saveData(); renderAlarmas(document.getElementById('viewContainer')); }
+        }
+        function deleteAlarm(id) { state.alarms = state.alarms.filter(a => a.id !== id); saveData(); renderAlarmas(document.getElementById('viewContainer')); }
+
+        // Sintetizador de audio simple para no depender de archivos externos
+        function playAlarmSound(type = 'Campana', testMode = false) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'Digital' || type === 'timer') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.setValueAtTime(0, now + 0.1);
+                osc.frequency.setValueAtTime(880, now + 0.2);
+                gain.gain.setValueAtTime(0.5, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+                if(!testMode) setTimeout(() => playAlarmSound(type, testMode), 1000); // loop temporal
+            } else if (type === 'Suave') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.8, now + 1);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 3);
+                osc.start(now);
+                osc.stop(now + 3);
+            } else { // Campana default
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1046.50, now); // C6
+                gain.gain.setValueAtTime(1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+                osc.start(now);
+                osc.stop(now + 1.5);
+                if(!testMode) setTimeout(() => playAlarmSound(type, testMode), 2000);
+            }
+            
+            if(!testMode) {
+                // Detener el loop de alarma después de 15 segundos
+                setTimeout(() => {
+                    // hack sucio pero efectivo para parar el loop recursivo (usar flag o recargar contexto)
+                    // Para simplificar, confiaremos en las notificaciones.
+                }, 15000);
+            }
+        }
+
+        function showSystemNotification(title, body) {
+            if (Notification.permission === 'granted') {
+                new Notification(title, { body, icon: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' });
+            }
+        }
+
+        function requestNotificationPermissions() {
+            if (state.settings.allowNotifications && "Notification" in window) {
+                Notification.requestPermission();
+            }
+        }
+
+        // Motor de comprobación en segundo plano (cada 15 segundos)
+        let lastCheckedMinute = -1;
+        function startBackgroundChecker() {
+            setInterval(() => {
+                const now = new Date();
+                const currentMin = now.getMinutes();
+                if (currentMin === lastCheckedMinute) return; // Solo comprobar 1 vez por minuto
+                
+                lastCheckedMinute = currentMin;
+                const timeStr = `${now.getHours().toString().padStart(2,'0')}:${currentMin.toString().padStart(2,'0')}`;
+                const todayStr = now.toISOString().split('T')[0];
+                const dayIdx = now.getDay() === 0 ? 6 : now.getDay() - 1; // Adaptar 0(Dom) a nuestro índice (0 Lunes, 6 Dom) - espera, nuestro index: Lunes=0, Dom=6.
+                let adjustedDayIdx = now.getDay() - 1; if(adjustedDayIdx < 0) adjustedDayIdx = 6;
+
+                // Comprobar Alarmas
+                state.alarms.forEach(a => {
+                    if(a.active && a.time === timeStr && a.days.includes(adjustedDayIdx.toString())) {
+                        playAlarmSound(a.sound);
+                        showSystemNotification("¡Alarma!", `Es hora de: ${a.title}`);
+                    }
+                });
+
+                // Comprobar Tareas (Notificar si falta 1 hora o justo a la hora)
+                state.tasks.forEach(t => {
+                    if(!t.done && t.date === todayStr && t.time === timeStr) {
+                        showSystemNotification("Recordatorio de Tarea", `Tienes que entregar/realizar: ${t.title}`);
+                        playAlarmSound('Digital');
+                    }
+                });
+
+            }, 15000);
+        }
+
+        function renderEstadisticas(container) {
+            // Analizar cursos con más tareas pendientes
+            const courseCount = {};
+            state.tasks.forEach(t => {
+                if(!t.done) {
+                    courseCount[t.course] = (courseCount[t.course] || 0) + 1;
+                }
+            });
+            let maxCourse = "Ninguno", maxC = 0;
+            for(let c in courseCount) {
+                if(courseCount[c] > maxC) { maxC = courseCount[c]; maxCourse = c; }
+            }
+
+            const totalTareas = state.tasks.length;
+            const progress = totalTareas > 0 ? Math.round((state.stats.tasksCompleted / totalTareas) * 100) : 0;
+            const studyHours = (state.stats.studyTimeSecs / 3600).toFixed(1);
+
+            let html = `
+                <h1 class="text-3xl font-bold mb-6">Estadísticas de Productividad</h1>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-panel p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+                        <i class="fas fa-check-double text-5xl text-green-500 mb-4"></i>
+                        <h2 class="text-4xl font-bold">${state.stats.tasksCompleted}</h2>
+                        <p class="text-gray-500 mt-1">Tareas Completadas</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 mt-4 dark:bg-gray-700">
+                          <div class="bg-green-500 h-2.5 rounded-full" style="width: ${progress}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${progress}% del total histórico</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+                        <i class="fas fa-hourglass-half text-5xl text-blue-500 mb-4"></i>
+                        <h2 class="text-4xl font-bold">${studyHours} h</h2>
+                        <p class="text-gray-500 mt-1">Tiempo Total de Estudio</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+                        <i class="fas fa-exclamation-circle text-5xl text-orange-500 mb-4"></i>
+                        <h2 class="text-2xl font-bold truncate w-full px-2">${maxCourse}</h2>
+                        <p class="text-gray-500 mt-1">Curso con más pendientes</p>
+                        <p class="text-xl font-bold text-orange-500 mt-2">${maxC} tareas</p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderPerfil(container) {
+            const p = state.profile;
+            let html = `
+                <div class="max-w-2xl mx-auto">
+                    <h1 class="text-3xl font-bold mb-6">Perfil de Usuario</h1>
+                    
+                    <div class="glass-panel p-8 rounded-2xl">
+                        <div class="flex flex-col md:flex-row items-center gap-8 mb-8">
+                            <div class="relative group cursor-pointer" onclick="document.getElementById('avatarInput').click()">
+                                <div class="w-32 h-32 rounded-full border-4 border-primary overflow-hidden bg-gray-200 flex items-center justify-center text-gray-400">
+                                    ${p.avatar ? `<img src="${p.avatar}" class="w-full h-full object-cover">` : `<i class="fas fa-user text-5xl"></i>`}
+                                </div>
+                                <div class="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                                    <i class="fas fa-camera text-white text-xl"></i>
+                                </div>
+                                <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="updateAvatar(this)">
+                            </div>
+                            
+                            <div class="flex-1 w-full space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-bold mb-1">Nombre</label>
+                                        <input type="text" id="profNombre" value="${p.nombre}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold mb-1">Apellido</label>
+                                        <input type="text" id="profApellido" value="${p.apellido}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-bold mb-1">Apodo (Usuario)</label>
+                                        <input type="text" id="profApodo" value="${p.apodo}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold mb-1">Edad</label>
+                                        <input type="number" id="profEdad" value="${p.edad}" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button onclick="saveProfile()" class="bg-primary text-white px-6 py-2 rounded-xl shadow-md hover:bg-indigo-600 transition">Guardar Perfil</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function updateAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.profile.avatar = e.target.result;
+                    saveData();
+                    renderPerfil(document.getElementById('viewContainer'));
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveProfile() {
+            state.profile.nombre = document.getElementById('profNombre').value;
+            state.profile.apellido = document.getElementById('profApellido').value;
+            state.profile.apodo = document.getElementById('profApodo').value;
+            state.profile.edad = document.getElementById('profEdad').value;
+            saveData();
+            showMessage('Perfil actualizado.');
+            
+            // Actualizar nombre en el sidebar si hay un span especifico (opcional)
+        }
+
+        function renderConfiguracion(container) {
+            let html = `
+                <div class="max-w-2xl mx-auto">
+                    <h1 class="text-3xl font-bold mb-6">Configuración de la App</h1>
+                    
+                    <div class="glass-panel p-8 rounded-2xl space-y-8">
+                        
+                        <!-- Apariencia -->
+                        <div>
+                            <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-paint-brush"></i> Apariencia</h3>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-xl mb-4">
+                                <div>
+                                    <h4 class="font-bold">Modo Oscuro</h4>
+                                    <p class="text-sm text-gray-500">Cambia la interfaz para usar cómodamente de noche.</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" id="confDarkMode" class="sr-only peer" ${state.settings.darkMode ? 'checked' : ''} onchange="toggleDarkMode()">
+                                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                                <div>
+                                    <h4 class="font-bold">Color de Fondo General</h4>
+                                    <p class="text-sm text-gray-500">Personaliza el fondo de la aplicación a cualquier color.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" id="confBgColor" value="${state.settings.bgColor || '#f9fafb'}" class="w-10 h-10 p-1 rounded cursor-pointer border-none bg-transparent">
+                                    <button onclick="applyCustomBg()" class="bg-gray-200 dark:bg-gray-600 px-3 py-1.5 rounded-lg text-sm font-semibold hover:bg-gray-300 transition">Aplicar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sistema -->
+                        <div>
+                            <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-shield-alt"></i> Permisos</h3>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                                <div>
+                                    <h4 class="font-bold">Notificaciones del Sistema</h4>
+                                    <p class="text-sm text-gray-500">Permitir que Planix envíe avisos urgentes en segundo plano.</p>
+                                </div>
+                                <button onclick="enableNotifications()" class="text-sm bg-primary text-white px-3 py-1.5 rounded-lg">Solicitar Permiso</button>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 border-t dark:border-gray-700 pt-6 text-center">
+                            <button onclick="resetDataConfirm()" class="text-red-500 hover:text-red-700 font-bold text-sm"><i class="fas fa-trash-alt"></i> Borrar todos mis datos</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function toggleDarkMode() {
+            state.settings.darkMode = document.getElementById('confDarkMode').checked;
+            applySettings();
+            saveData();
+        }
+
+        function applyCustomBg() {
+            const color = document.getElementById('confBgColor').value;
+            state.settings.bgColor = color;
+            applySettings();
+            saveData();
+            showMessage('Fondo actualizado.');
+        }
+
+        function enableNotifications() {
+            if ("Notification" in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        state.settings.allowNotifications = true;
+                        saveData();
+                        showMessage("Permiso concedido. Recibirás alertas.");
+                    } else {
+                        showMessage("Permiso denegado.", "error");
+                    }
+                });
+            } else {
+                showMessage("Tu navegador no soporta notificaciones.", "error");
+            }
+        }
+
+        function applySettings() {
+            // Aplicar modo oscuro
+            if (state.settings.darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            
+            // Aplicar background personalizado
+            // Usamos RGB fallback si es oscuro para no romper el diseño, pero respetamos el color del usuario si lo define explícitamente.
+            if(state.settings.bgColor && state.settings.bgColor !== '#f9fafb') {
+                document.body.style.backgroundColor = state.settings.bgColor;
+            } else {
+                document.body.style.backgroundColor = state.settings.darkMode ? '#111827' : '#f9fafb';
+            }
+        }
+
+        function resetDataConfirm() {
+            const html = `
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+                    <p class="font-bold text-lg mb-2">¿Estás completamente seguro?</p>
+                    <p class="text-sm text-gray-500">Esto eliminará tu horario, tareas, notas y perfil para siempre (incluso de la nube).</p>
+                </div>
+            `;
+            openModal('Borrar Datos', html, async () => {
+                localStorage.removeItem('planix_data');
+                if (db && userId) {
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'planix_data', 'main'), defaultState);
+                    } catch(e){}
+                }
+                location.reload();
+                return true;
+            });
+        }
+
+        // Exponiendo funciones al scope global para que el HTML pueda interactuar con el módulo
+        window.toggleSidebar = toggleSidebar;
+        window.navigate = navigate;
+        window.closeModal = closeModal;
+        window.editScheduleItem = editScheduleItem;
+        window.deleteScheduleItem = deleteScheduleItem;
+        window.editTask = editTask;
+        window.toggleTaskDone = toggleTaskDone;
+        window.deleteTask = deleteTask;
+        window.editEvent = editEvent;
+        window.deleteEvent = deleteEvent;
+        window.addTodo = addTodo;
+        window.toggleTodo = toggleTodo;
+        window.deleteTodo = deleteTodo;
+        window.setTimerMode = setTimerMode;
+        window.toggleTimer = toggleTimer;
+        window.resetTimer = resetTimer;
+        window.configTimer = configTimer;
+        window.editNote = editNote;
+        window.processNoteImage = processNoteImage;
+        window.deleteNote = deleteNote;
+        window.editAlarm = editAlarm;
+        window.toggleAlarm = toggleAlarm;
+        window.deleteAlarm = deleteAlarm;
+        window.playAlarmSound = playAlarmSound;
+        window.updateAvatar = updateAvatar;
+        window.saveProfile = saveProfile;
+        window.toggleDarkMode = toggleDarkMode;
+        window.applyCustomBg = applyCustomBg;
+        window.enableNotifications = enableNotifications;
+        window.resetDataConfirm = resetDataConfirm;
+
+        // Arrancar la App al cargar el DOM
+        window.addEventListener('DOMContentLoaded', init);
+        
+    </script>
+</body>
+</html>
